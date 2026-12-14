@@ -44,20 +44,22 @@ class RegistrationForm(FlaskForm):
     submit = SubmitField("Create Account")
 
 
+
 class LoginForm(FlaskForm):
 
-    email = StringField(
-        "Email",
+    username = StringField(
+        "Username",
         validators=[
             DataRequired(),
-            Length(max=255),
-            Email()
+            Length(min=1, max=50)
         ]
     )
 
     password = PasswordField(
         "Password",
-        validators=[DataRequired()]
+        validators=[
+            DataRequired()
+        ]
     )
 
     submit = SubmitField("Sign In")

@@ -1,0 +1,83 @@
+
+body {
+    background-image: url("./assets/starbackground.png");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    font-family: "Franklin Gothic Medium", sans-serif;
+    text-align: center;
+    color: #ffde59;
+}
+
+h1 {
+    color: #ffde59;
+}
+
+button {
+    padding: 10px;
+    margin: 10px;
+    background-color: rgba(80, 22, 95, 0.3);
+    color: #ffde59;
+    font-size: 15px;
+    font-weight: bold;
+    border: 2px dashed #ffde59;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+a {
+    color: #ffde59;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"] {
+    background-color: rgba(80, 22, 95, 0.3);
+    color: #ffde59;
+    margin: 10px;
+    width: 300px;
+    max-width: 90%;
+    padding: 10px;
+    border: 2px dashed #ffde59;
+    border-radius: 10px;
+}
+
+input::placeholder {
+    color: #e8d6a0;
+}
+
+input[type="submit"],
+input[type="reset"] {
+    background-color: rgba(80, 22, 95, 0.3);
+    margin: 10px;
+    width: 100px;
+    padding: 10px;
+    border: 2px dashed #ffde59;
+    border-radius: 10px;
+    color: #ffde59;
+    cursor: pointer;
+}
+
+input[type="submit"]:hover,
+input[type="reset"]:hover {
+    background-color: rgba(80, 22, 95, 0.7);
+}
+
+label {
+    color: #ffde59;
+    font-size: 18px;
+}
+
+form {
+    display: inline-block;
+    text-align: left;
+    background-color: rgba(80, 22, 95, 0.3);
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.error {
+    color: #fc0404;
+    font-size: 14px;
+    text-align: center;
+}

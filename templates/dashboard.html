@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+</head>
+
+<body>
+
+    <h1>Welcome, {{ username }}!</h1>
+
+    <h2>Your Dashboard</h2>
+
+    <p>You have successfully signed in.</p>
+
+    <h3>Your Palettes</h3>
+
+    {% if palettes %}
+        {% for palette in palettes %}
+            <p>{{ palette.palette_name }}</p>
+        {% endfor %}
+    {% else %}
+        <p>You haven't created any palettes yet.</p>
+    {% endif %}
+
+    <h3>Your Previous Analyses</h3>
+
+    {% if analyses %}
+        {% for analysis in analyses %}
+            <p>{{ analysis.analysis_name }}</p>
+        {% endfor %}
+    {% else %}
+        <p>You haven't saved any analyses yet.</p>
+    {% endif %}
+
+    <form action="{{ url_for('logout') }}" method="POST">
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <input type="submit" value="Sign Out">
+    </form>
+
+</body>
+</html>

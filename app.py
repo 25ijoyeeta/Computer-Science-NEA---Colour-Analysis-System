@@ -1,5 +1,6 @@
 
 from flask import Flask, render_template, redirect, url_for, flash
+from flask_wtf.csrf import CSRFProtect
 from flask_login import (
     LoginManager, login_user, logout_user,
     login_required, current_user
@@ -13,6 +14,7 @@ from config import Config
 app = Flask(__name__)
 app.config.from_object(Config)
 
+csrf = CSRFProtect(app)
 db.init_app(app)
 
 login_manager = LoginManager()
@@ -20,19 +22,17 @@ login_manager.init_app(app)
 login_manager.login_view = "login"
 
 
-# Load logged-in user
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(User, int(user_id))
 
 
-# Home page
 @app.route("/")
 def home():
     return redirect(url_for("login"))
 
 
-# Registration
+# REGISTRATION
 @app.route("/register", methods=["GET", "POST"])
 def register():
 
@@ -62,14 +62,14 @@ def register():
         db.session.add(new_user)
         db.session.commit()
 
-        flash("Registration successful! Please sign in.")
+        flash("Account successfully created!")
 
         return redirect(url_for("login"))
 
     return render_template("register.html", form=form)
 
 
-# Login
+# SIGN IN
 @app.route("/login", methods=["GET", "POST"])
 def login():
 
@@ -78,7 +78,7 @@ def login():
     if form.validate_on_submit():
 
         user = User.query.filter_by(
-            email=form.email.data
+            username=form.username.data
         ).first()
 
         if user and check_password_hash(
@@ -90,43 +90,44 @@ def login():
 
             return redirect(url_for("dashboard"))
 
-        flash("Incorrect email or password.")
+        flash("Incorrect username or password.")
 
-    return render_template("login.html", form=form)
+    return render_template("signin.html", form=form)
 
 
-# Dashboard
+# DASHBOARD
 @app.route("/dashboard")
 @login_required
 def dashboard():
 
-    user_palettes = Palette.query.filter_by(
+    palettes = Palette.query.filter_by(
         user_id=current_user.user_id
     ).all()
 
-    user_analyses = Analysis.query.filter_by(
+    analyses = Analysis.query.filter_by(
         user_id=current_user.user_id
     ).all()
 
     return render_template(
         "dashboard.html",
         username=current_user.username,
-        palettes=user_palettes,
-        analyses=user_analyses
+        palettes=palettes,
+        analyses=analyses
     )
 
 
-# Logout
+# LOGOUT
 @app.route("/logout", methods=["POST"])
 @login_required
 def logout():
 
     logout_user()
 
-    flash("You have successfully logged out.")
+    flash("You have successfully signed out.")
 
     return redirect(url_for("login"))
 
 
 if __name__ == "__main__":
+
     app.run(debug=True)

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<head>
+    <meta charset="UTF-8">
+    <title>Colour Extraction</title>
+    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Colour Extraction Studio</h1>
+
+   //IMAGE UPLOAD
+
+    <div class="workspace">
+
+        <h2>Upload Image</h2>
+
+        <input
+            type="file"
+            id="upload"
+            accept=".jpg,.jpeg,.png"
+        >
+
+        <p id="message">Upload a JPG or PNG image.</p>
+
+        <div id="image-area" hidden>
+
+            <img id="preview" alt="Uploaded image">
+
+            <div id="markers"></div>
+
+        </div>
+
+        <br>
+
+        <label for="colour-count">
+            Number of colours:
+        </label>
+
+        <select id="colour-count">
+            <option value="5">5</option>
+            <option value="8">8</option>
+            <option value="10" selected>10</option>
+        </select>
+
+        <br>
+
+        <button id="extract" disabled>
+            Extract Colours
+        </button>
+
+    </div>
+
+
+    <!-- COLOUR PALETTE -->
+
+    <div class="workspace">
+
+        <h2>Extracted Colour Palette</h2>
+
+        <div id="palette">
+            Your colours will appear here.
+        </div>
+
+        <button id="save" disabled>
+            Save Colour Palette
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // GET HTML ELEMENTS
+
+    const upload = document.getElementById("upload");
+    const preview = document.getElementById("preview");
+    const imageArea = document.getElementById("image-area");
+    const markers = document.getElementById("markers");
+    const palette = document.getElementById("palette");
+    const extract = document.getElementById("extract");
+    const save = document.getElementById("save");
+    const message = document.getElementById("message");
+
+    let colours = [];
+
+    let canvas = document.createElement("canvas");
+    let context = canvas.getContext("2d");
+
+
+    // UPLOAD IMAGE
+
+    upload.addEventListener("change", function() {
+
+        const file = upload.files[0];
+
+        if (!file) return;
+
+        if (!["image/jpeg", "image/png"].includes(file.type)) {
+            message.textContent = "Please upload a JPG or PNG image.";
+            return;
+        }
+
+        preview.onload = function() {
+
+            imageArea.hidden = false;
+            extract.disabled = false;
+            save.disabled = true;
+
+            palette.innerHTML = "Click Extract Colours to begin.";
+
+            markers.innerHTML = "";
+
+            message.textContent = "Image uploaded successfully!";
+
+        };
+
+        preview.src = URL.createObjectURL(file);
+
+    });
+
+
+    // EXTRACT DOMINANT COLOURS
+
+    extract.addEventListener("click", function() {
+
+        canvas.width = preview.naturalWidth;
+        canvas.height = preview.naturalHeight;
+
+        context.drawImage(preview, 0, 0);
+
+        const imageData = context.getImageData(
+            0, 0, canvas.width, canvas.height
+        ).data;
+
+        let colourCounts = {};
+
+        // COUNT SIMILAR PIXEL COLOURS
+
+        for (let i = 0; i < imageData.length; i += 40) {
+
+            const r = Math.min(255, Math.round(imageData[i] / 32) * 32);
+            const g = Math.min(255, Math.round(imageData[i + 1] / 32) * 32);
+            const b = Math.min(255, Math.round(imageData[i + 2] / 32) * 32);
+
+            const hex = toHex(r, g, b);
+
+            colourCounts[hex] = (colourCounts[hex] || 0) + 1;
+
+        }
+
+        // SORT COLOURS BY FREQUENCY
+
+        const number = Number(
+            document.getElementById("colour-count").value
+        );
+
+        colours = Object.entries(colourCounts)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, number)
+            .map(item => item[0]);
+
+        showPalette();
+
+        save.disabled = false;
+
+        message.textContent = "Colours extracted successfully!";
+
+    });
+
+
+    // CONVERT RGB TO HEX
+
+    function toHex(r, g, b) {
+
+        return "#" + [r, g, b]
+            .map(value => value.toString(16).padStart(2, "0"))
+            .join("")
+            .toUpperCase();
+
+    }
+
+
+    // DISPLAY COLOUR PALETTE
+
+    function showPalette() {
+
+        palette.innerHTML = "";
+        markers.innerHTML = "";
+
+        colours.forEach(function(colour, index) {
+
+            // CREATE COLOUR BOX
+
+            const box = document.createElement("div");
+
+            box.className = "colour";
+
+            box.innerHTML = `
+                <div class="swatch" style="background:${colour}"></div>
+                <p class="hex">${colour}</p>
+                <button>Copy</button>
+            `;
+
+            // COPY HEX CODE
+
+            box.querySelector("button").onclick = function() {
+
+                navigator.clipboard.writeText(colour);
+
+            };
+
+            palette.appendChild(box);
+
+
+            // CREATE MOVABLE COLOUR PICKER
+
+            const marker = document.createElement("button");
+
+            marker.className = "marker";
+
+            marker.style.background = colour;
+
+            marker.style.left = (10 + index * 8) + "%";
+            marker.style.top = "50%";
+
+            markers.appendChild(marker);
+
+            moveMarker(marker, index, box);
+
+        });
+
+    }
+
+
+    // MOVE COLOUR PICKERS AROUND THE IMAGE
+
+    function moveMarker(marker, index, box) {
+
+        marker.addEventListener("pointerdown", function(event) {
+
+            event.preventDefault();
+
+            marker.setPointerCapture(event.pointerId);
+
+            function drag(e) {
+
+                const rect = imageArea.getBoundingClientRect();
+
+                const x = Math.max(0, Math.min(
+                    100,
+                    (e.clientX - rect.left) / rect.width * 100
+                ));
+
+                const y = Math.max(0, Math.min(
+                    100,
+                    (e.clientY - rect.top) / rect.height * 100
+                ));
+
+                marker.style.left = x + "%";
+                marker.style.top = y + "%";
+
+
+                // GET COLOUR FROM PIXEL UNDER MARKER
+
+                const pixelX = Math.min(
+                    canvas.width - 1,
+                    Math.floor(x / 100 * canvas.width)
+                );
+
+                const pixelY = Math.min(
+                    canvas.height - 1,
+                    Math.floor(y / 100 * canvas.height)
+                );
+
+                const pixel = context.getImageData(
+                    pixelX, pixelY, 1, 1
+                ).data;
+
+                const newColour = toHex(
+                    pixel[0],
+                    pixel[1],
+                    pixel[2]
+                );
+
+                // UPDATE COLOUR PALETTE
+
+                colours[index] = newColour;
+
+                marker.style.background = newColour;
+
+                box.querySelector(".swatch").style.background = newColour;
+
+                box.querySelector(".hex").textContent = newColour;
+
+            }
+
+
+            function stopDragging() {
+
+                marker.removeEventListener("pointermove", drag);
+
+                marker.removeEventListener("pointerup", stopDragging);
+
+                marker.removeEventListener("pointercancel", stopDragging);
+
+            }
+
+            marker.addEventListener("pointermove", drag);
+
+            marker.addEventListener("pointerup", stopDragging);
+
+            marker.addEventListener("pointercancel", stopDragging);
+
+        });
+
+    }
+
+
+    // SAVE COLOUR PALETTE
+
+    save.addEventListener("click", function() {
+
+        const text = colours.join("\n");
+
+        const file = new Blob(
+            [text],
+            { type: "text/plain" }
+        );
+
+        const link = document.createElement("a");
+
+        link.href = URL.createObjectURL(file);
+
+        link.download = "colour-palette.txt";
+
+        link.click();
+
+        URL.revokeObjectURL(link.href);
+
+    });
+
+</script>
+
+</body>
+</html>

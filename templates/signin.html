@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Sign In</title>
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body>
+
+    <h1>Sign In</h1>
+
+    <form method="POST" action="{{ url_for('login') }}">
+
+        {{ form.hidden_tag() }}
+
+        <label for="username">Username:</label>
+        <div>
+            {{ form.username(id="username", placeholder="Username", required=True) }}
+        </div>
+
+        {% for error in form.username.errors %}
+            <p class="error">{{ error }}</p>
+        {% endfor %}
+
+        <br>
+
+        <label for="password">Password:</label>
+        <div>
+            {{ form.password(id="password", placeholder="Password", required=True) }}
+        </div>
+
+        {% for error in form.password.errors %}
+            <p class="error">{{ error }}</p>
+        {% endfor %}
+
+        <br>
+
+        <div>
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Register</a>
+        </div>
+
+        <br>
+
+        <div>
+            {{ form.submit(value="Submit") }}
+        </div>
+
+    </form>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="error">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+</body>
+</html>
